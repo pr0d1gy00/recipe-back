@@ -1,0 +1,59 @@
+// schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Ingredient {
+  id Int       @id @default(autoincrement())
+  name         String
+  unitId      Int
+  unit        unit @relation(fields: [unitId], references: [id])
+  recipes      IngredientRecipe[]
+  purchases    Purchase[]
+}
+
+model Recipe {
+  id    Int       @id @default(autoincrement())
+  name       String
+  description  String
+  categoryId  Int
+  category   Category @relation(fields: [categoryId], references: [id])
+  ingredients IngredientRecipe[]
+}
+model Category{
+  id Int       @id @default(autoincrement())
+  name String
+  recipes Recipe[]
+}
+model unit{
+  id Int       @id @default(autoincrement())
+  name String
+  abbreviation String
+  ingredients Ingredient[]
+  ingredientRecipes IngredientRecipe[]
+}
+model IngredientRecipe {
+  ingredientId Int
+  recipeId      Int
+  quantity       Decimal @db.Decimal(10,2)
+  unitId       Int
+  unit         unit       @relation(fields: [unitId], references: [id])
+
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id])
+  recipe      Recipe      @relation(fields: [recipeId], references: [id])
+
+  @@id([ingredientId, recipeId])
+}
+
+model Purchase {
+  id          Int        @id @default(autoincrement())
+  ingredientId Int
+  date       DateTime   @db.Date
+  quantity   Decimal    @db.Decimal(10,2)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id])
+}
